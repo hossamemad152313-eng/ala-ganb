@@ -2286,7 +2286,7 @@ await runTier(1,3);if(window.__refreshOnce)window.__refreshOnce();if(window.__re
 /* شاشة التحميل: عربية ماشية على طريق بيتبني، ومفيش أزرار لحد ما العالم يكمل */
 (()=>{const v=document.getElementById('ldv'),pt=document.getElementById('ldp'),rb=v.querySelector('.rb'),cr=v.querySelector('.cr'),ms=document.getElementById('ldm'),AR=n=>Number(n).toLocaleString('ar-EG'),t0=performance.now();let shown=0,fin=0,lt=t0;
  const tick=()=>{const nw=performance.now(),dtt=Math.min(.25,(nw-lt)/1000),el=nw-t0;lt=nw;const a=(window.__ldp||0)/100,r=window.__rmReady?1:0,c=Math.min(1,(window.__rmCh||0)/9);
-  let tg=.3*a+.1*(window.__nmP||0)+.15*r+.1*c+.2*(window.__bpN||0)/BPN.length+.15*(window.__nmAll||0);if(window.__ldErr||el>300000||(window.__ldDone&&window.__nmDone&&window.__nmFull&&window.__bpDone&&(r&&c>=1||el>120000)))tg=1;else tg=Math.min(tg,.99);
+  let tg=.3*a+.1*(window.__nmP||0)+.15*r+.1*c+.2*(window.__bpN||0)/10+.15*(window.__nmAll||0);if(window.__ldErr||el>300000||(window.__ldDone&&window.__nmDone&&window.__nmFull&&window.__bpDone&&(r&&c>=1||el>120000)))tg=1;else tg=Math.min(tg,.99);
   shown+=(tg-shown)*(1-Math.exp(-dtt*4))+(tg>shown?.12*dtt:0);if(shown>tg)shown=tg;if(tg>=1&&shown>.995)shown=1;
   const p=Math.round(shown*100);pt.textContent=AR(p)+'٪';rb.style.width=p+'%';cr.style.left=p+'%';
   ms.textContent=p<30?'بنجهّز العربيات…':p<60?'بنبني المباني…':p<95?'بنرصف الشوارع…':p<100?'العالم جاهز تقريباً…':'اكتمل التحميل!';
