@@ -10,22 +10,23 @@
   function setup(d, gltf, J) {
     const scene = gltf.scene;
     scene.updateMatrixWorld(true);
-    const box = new T.Box3().setFromObject(scene), size = box.getSize(new T.Vector3());
-    d.k = d.h / (size.y || 1.8);
-    d.yoff = -box.min.y * d.k;
+    if (d.nat) { d.k = d.h / d.nat; d.yoff = 0; }
+    else { const box = new T.Box3().setFromObject(scene), size = box.getSize(new T.Vector3());
+      d.k = d.h / (size.y || 1.8);
+      d.yoff = -box.min.y * d.k; }
     d.scene = scene;
     scene.traverse(n => {
       if (!n.isSkinnedMesh) return;
       const m = n.material;
       const lm = new T.MeshLambertMaterial({
-        map: m.map || null, skinning: true,
+        map: m.map || null, vertexColors: !!m.vertexColors, skinning: true,
         color: new T.Color(0.92, 0.92, 0.92), emissive: new T.Color(0.05, 0.05, 0.06),
         side: m.side, alphaTest: m.transparent ? 0.5 : (m.alphaTest || 0)
       });
       n.material = lm;
       n.frustumCulled = false;
     });
-    const pel = scene.getObjectByName('pelvis');
+    const PN = d.pel || 'pelvis', pel = scene.getObjectByName(PN);
     const hr = J._hr || [0, 0, 0];
     const rp = pel ? pel.position.clone() : new T.Vector3();
     d.clips = {};
@@ -42,7 +43,7 @@
       if (pel && c.hy) {
         const v = [];
         for (let i = 0; i < c.n; i++) v.push(rp.x + (c.hy[i * 3] - hr[0]), rp.y + (c.hy[i * 3 + 1] - hr[1]), rp.z + (c.hy[i * 3 + 2] - hr[2]));
-        tracks.push(new T.VectorKeyframeTrack('pelvis.position', times, v));
+        tracks.push(new T.VectorKeyframeTrack(PN + '.position', times, v));
       }
       d.clips[name] = new T.AnimationClip(name, c.dur, tracks);
     }
@@ -62,7 +63,7 @@
         mats.push(n.material);
       }
     });
-    const TN = [[.92,.92,.92],[.84,.9,1],[1,.9,.82],[.88,1,.9],[.95,.85,.95]][Math.floor(Math.random() * 5)];
+    const PAL = d.pal || [[.92,.92,.92],[.84,.9,1],[1,.9,.82],[.88,1,.9],[.95,.85,.95]], TN = PAL[Math.floor(Math.random() * PAL.length)];
     mats.forEach(m => m.color.setRGB(TN[0], TN[1], TN[2]));
     const mx = new T.AnimationMixer(o), A = {}, W = {};
     for (const k in d.clips) {
@@ -70,7 +71,7 @@
       a.play(); a.setEffectiveWeight(0);
       A[k] = a; W[k] = 0;
     }
-    const handB = o.getObjectByName('hand_r');
+    const handB = o.getObjectByName(d.hand || 'hand_r');
     const baseY = d.yoff || 0, sitLift = 0.36 * (d.h / 1.78);
     const cw = {
       g, mid: g, mats, d, ue: 1, sit: 0, ph: 0, amp: 0, pt: 0, pa: 0, ht: 0, dead: -1, hold: null, lt: 0,
@@ -108,6 +109,11 @@
         }
         o.position.y = baseY + (sit ? sitLift : 0);
         mx.update(0);
+      },
+      fp(on) {
+        if (this._fp === on) return; this._fp = on;
+        const hb = o.getObjectByName(d.head || 'head');
+        if (hb) hb.scale.setScalar(on ? 0.001 : 1);
       },
       punch() { this.pt = performance.now(); this.pa ^= 1; },
       hit() { if (this.dead < 0) this.ht = performance.now(); },
